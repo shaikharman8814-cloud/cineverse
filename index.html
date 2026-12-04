@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08090d">
+  <title>Cineverse · Book Seats</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/qrcode.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <div class="app">
+    <header class="hero">
+      <nav class="nav" aria-label="Primary">
+        <a class="brand" href="#" aria-label="Cineverse home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path class="brand-ring" d="M24.2 10.4a9.4 9.4 0 1 0 0 11.2" stroke="currentColor" stroke-width="3.1" stroke-linecap="round"/>
+              <path class="brand-play" d="M14.2 11.6 21.5 16l-7.3 4.4V11.6Z" fill="currentColor"/>
+              <circle class="brand-spark" cx="25.4" cy="8.7" r="1.35" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="brand-name">CINE<em>VERSE</em></span>
+        </a>
+        <div class="nav-actions">
+          <span class="venue">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z" stroke="currentColor" stroke-width="1.7" fill="none"/>
+              <circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.7" fill="none"/>
+            </svg>
+            PVR · Phoenix Mall
+          </span>
+          <button class="reset-demo" id="resetDemoBtn" type="button" aria-label="Reset demo bookings and start fresh">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M20 11a8 8 0 1 1-2.3-5.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M20 4v7h-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Reset demo</span>
+          </button>
+        </div>
+      </nav>
+
+      <section class="movie-picker" aria-labelledby="moviePickerTitle">
+        <div class="picker-head">
+          <div>
+            <p class="eyebrow"><span class="live-dot"></span> Now booking</p>
+            <h1 id="moviePickerTitle">What's on your list?</h1>
+          </div>
+          <p class="picker-hint">Pick a movie or live show — the seat map updates instantly.</p>
+        </div>
+        <div class="movie-cards" id="movieCards" role="group" aria-label="Choose a show"></div>
+      </section>
+
+      <div class="date-strip" id="dateStrip" role="group" aria-label="Choose a show date"></div>
+
+      <div class="language-row">
+        <span class="language-label">Language</span>
+        <div class="language-options" id="languageOptions" role="group" aria-label="Choose show language"></div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="showcase" aria-labelledby="showcaseTitle">
+        <div class="showcase-head">
+          <div>
+            <h2 id="showcaseTitle">Select your seats</h2>
+            <p class="active-show" id="activeShow"></p>
+            <p class="availability" id="availability"></p>
+          </div>
+          <ul class="legend" aria-label="Seat legend">
+            <li><span class="legend-seat free" aria-hidden="true"></span>Free</li>
+            <li><span class="legend-seat selected" aria-hidden="true"></span>Selected</li>
+            <li><span class="legend-seat booked" aria-hidden="true"></span>Booked</li>
+            <li><span class="legend-seat suggested" aria-hidden="true"></span>Suggested</li>
+          </ul>
+        </div>
+
+        <div class="screen-area">
+          <div class="screen" aria-hidden="true">
+            <svg viewBox="0 0 600 96" preserveAspectRatio="none" focusable="false">
+              <defs>
+                <linearGradient id="screenLine" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#8b93a7" stop-opacity="0"/>
+                  <stop offset="0.18" stop-color="#c7d2fe" stop-opacity="0.7"/>
+                  <stop offset="0.5" stop-color="#ffffff"/>
+                  <stop offset="0.82" stop-color="#c7d2fe" stop-opacity="0.7"/>
+                  <stop offset="1" stop-color="#8b93a7" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="screenFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#dbeafe" stop-opacity="0.12"/>
+                  <stop offset="1" stop-color="#dbeafe" stop-opacity="0"/>
+                </linearGradient>
+                <filter id="screenGlow" x="-20%" y="-40%" width="140%" height="200%">
+                  <feGaussianBlur stdDeviation="4"/>
+                </filter>
+              </defs>
+              <path d="M12 84 Q300 4 588 84" fill="none" stroke="url(#screenLine)" stroke-width="7" opacity="0.35" filter="url(#screenGlow)"/>
+              <path d="M12 84 Q300 4 588 84" fill="none" stroke="url(#screenLine)" stroke-width="2.2"/>
+              <path d="M12 84 Q300 4 588 84 L588 96 L12 96 Z" fill="url(#screenFill)" opacity="0.6"/>
+            </svg>
+          </div>
+          <div class="screen-label" id="screenLabel">Screen 1</div>
+          <div class="screen-caption">All eyes this way</div>
+        </div>
+
+        <div class="seat-map" id="seatMap" role="group" aria-label="Seat map, rows A to H. Use arrow keys to move between seats."></div>
+
+        <div class="seat-map-foot">
+          <span class="foot-line"></span>
+          <span id="seatPriceNote">₹300 per seat · taxes included</span>
+          <span class="foot-line"></span>
+        </div>
+      </section>
+
+      <section class="finder" aria-labelledby="finderTitle">
+        <div class="finder-copy">
+          <span class="finder-kicker">Group booking</span>
+          <h2 id="finderTitle">Want to sit together?</h2>
+          <p>Tell us your group size and we’ll find the best free seats in a single row.</p>
+        </div>
+        <form class="finder-form" id="finderForm" novalidate>
+          <div class="field finder-field">
+            <label for="groupInput">How many seats?</label>
+            <input id="groupInput" name="group" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 4" aria-describedby="notice">
+          </div>
+          <button type="submit" class="btn btn-ghost">Find seats together</button>
+        </form>
+      </section>
+
+      <p class="notice" id="notice" role="status" aria-live="polite"></p>
+    </main>
+  </div>
+
+  <div class="paybar" aria-label="Booking summary">
+    <div class="paybar-inner">
+      <div class="summary">
+        <span class="summary-label" id="selectionLabel">Your seats</span>
+        <div class="chips" id="selectedChips">
+          <span class="chips-empty">No seats selected yet</span>
+        </div>
+      </div>
+      <div class="paybar-right">
+        <div class="total">
+          <span>Total</span>
+          <strong id="totalPrice">₹0</strong>
+        </div>
+        <button type="button" class="btn btn-pay" id="payBtn" disabled>Pay</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="seat-cursor" id="seatCursor" aria-hidden="true">
+    <span class="seat-cursor-emoji" id="seatCursorEmoji">🍿</span>
+    <span class="seat-cursor-label" id="seatCursorLabel"></span>
+  </div>
+  <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+
+  <div class="modal" id="paymentModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+      <button class="modal-close" type="button" data-close aria-label="Close payment">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <div class="payment-view" id="paymentView">
+        <header class="modal-head">
+          <span class="modal-kicker">Secure checkout</span>
+          <h2 id="payTitle">Complete your payment</h2>
+          <p id="modalShow">Today · 6:00 PM</p>
+        </header>
+
+        <div class="order">
+          <div class="order-copy">
+            <strong id="modalSeatCount">0 seats</strong>
+            <span id="modalSeats"></span>
+          </div>
+          <div class="order-total">
+            <span>Total</span>
+            <strong id="modalTotal">₹0</strong>
+          </div>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Payment method">
+          <button class="tab" id="tab-upi" type="button" role="tab" aria-selected="true" aria-controls="panel-upi" data-tab="upi">UPI</button>
+          <button class="tab" id="tab-card" type="button" role="tab" aria-selected="false" aria-controls="panel-card" data-tab="card" tabindex="-1">Card</button>
+        </div>
+
+        <div class="tab-panel" id="panel-upi" role="tabpanel" aria-labelledby="tab-upi" data-panel="upi">
+          <div class="qr-card">
+            <div class="qr-frame" id="qrFrame">
+              <canvas id="upiQr" width="260" height="260" role="img" aria-label="Demo UPI QR code"></canvas>
+              <span class="qr-logo" aria-hidden="true">UPI</span>
+              <span class="qr-scanline" aria-hidden="true"></span>
+              <div class="qr-overlay" id="qrOverlay" hidden>
+                <span class="qr-spinner" aria-hidden="true"></span>
+                <strong id="qrOverlayTitle">Waiting for payment…</strong>
+                <span id="qrOverlaySub">Scan the QR with your UPI app</span>
+              </div>
+            </div>
+            <div class="qr-copy">
+              <span class="qr-kicker">Scan &amp; pay</span>
+              <strong id="qrAmount">₹0</strong>
+              <span class="qr-upi">cineverse@okhdfcbank</span>
+            </div>
+          </div>
+          <div class="upi-apps" aria-hidden="true">
+            <span class="upi-app"><i style="--dot:#4285f4"></i>GPay</span>
+            <span class="upi-app"><i style="--dot:#8b5cf6"></i>PhonePe</span>
+            <span class="upi-app"><i style="--dot:#00baf2"></i>Paytm</span>
+          </div>
+          <p class="hint">Demo mode — scanning the QR is simulated.</p>
+        </div>
+
+        <div class="tab-panel" id="panel-card" role="tabpanel" aria-labelledby="tab-card" data-panel="card" hidden>
+          <label class="field" for="cardNumber">
+            <span>Card number</span>
+            <input id="cardNumber" type="text" inputmode="numeric" placeholder="4242 4242 4242 4242" autocomplete="off">
+          </label>
+          <label class="field" for="cardName">
+            <span>Name on card</span>
+            <input id="cardName" type="text" placeholder="Your name" autocomplete="off">
+          </label>
+          <div class="field-row">
+            <label class="field" for="cardExpiry">
+              <span>Expiry</span>
+              <input id="cardExpiry" type="text" inputmode="numeric" placeholder="MM/YY" autocomplete="off">
+            </label>
+            <label class="field" for="cardCvv">
+              <span>CVV</span>
+              <input id="cardCvv" type="text" inputmode="numeric" placeholder="123" autocomplete="off">
+            </label>
+          </div>
+          <p class="hint">Demo card: 4242 4242 4242 4242 · any future expiry · any 3 digits. No real payment will be taken.</p>
+        </div>
+
+        <p class="payment-error" id="paymentError" role="alert" hidden></p>
+        <button class="btn btn-pay btn-block" id="modalPayBtn" type="button">Pay</button>
+        <p class="secure-note">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="10" width="16" height="10" rx="3" stroke="currentColor" stroke-width="1.7" fill="none"/>
+            <path d="M8 10V8a4 4 0 0 1 8 0v2" stroke="currentColor" stroke-width="1.7" fill="none"/>
+          </svg>
+          256-bit encrypted · Instant confirmation
+        </p>
+      </div>
+
+      <div class="success-view" id="successView" hidden>
+        <div class="success-badge" aria-hidden="true">
+          <svg viewBox="0 0 80 80">
+            <circle class="success-circle" cx="40" cy="40" r="34"/>
+            <path class="success-check" d="M24 41.5 35 52 57 28"/>
+          </svg>
+        </div>
+        <h2>Payment received</h2>
+        <p class="success-sub">Your seats are confirmed. Enjoy the show.</p>
+        <div class="success-card">
+          <div><span>Show</span><strong id="successMovie">—</strong></div>
+          <div><span>Show</span><strong id="successShow">—</strong></div>
+          <div><span>Seats</span><strong id="successSeats">—</strong></div>
+          <div><span>Payment</span><strong id="successMethod">UPI</strong></div>
+          <div><span>Booking ID</span><strong id="successBookingId">—</strong></div>
+          <div class="success-total"><span>Paid</span><strong id="successTotal">—</strong></div>
+        </div>
+        <button class="btn btn-ticket" id="downloadTicketBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span id="downloadTicketLabel">Download ticket</span>
+        </button>
+        <button class="btn btn-pay btn-block" id="doneBtn" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
